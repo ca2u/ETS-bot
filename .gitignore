@@ -21,3 +21,8 @@ config.json
 # IDE
 .vscode/
 .idea/
+# 可执行文件（发 Release，不入库）
+*.exe
+
+# 推送配置（含 Token）
+notify.json
