@@ -1,16 +1,26 @@
 name: Release
 
-# 打 tag（如 v0.1.0）时自动构建 Windows exe 并上传到 GitHub Release
+# 打 tag（如 v0.3.4）时自动构建 Windows exe 并上传到 GitHub Release
+# 也可以手动触发：Actions → Release → Run workflow
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+
+# ★ 必须声明写权限，否则创建 Release 会 403（新仓库默认只读）
+permissions:
+  contents: write
 
 jobs:
   build-exe:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -18,21 +28,32 @@ jobs:
       - name: 安装依赖
         run: |
           python -m pip install --upgrade pip
-          pip install aiohttp edge-tts sounddevice pyinstaller
+          pip install aiohttp edge-tts sounddevice numpy pyinstaller
 
       - name: 构建 exe
         run: pyinstaller --noconfirm ets-bot.spec
 
-      - name: 上传构建产物
+      - name: 检查产物
+        run: |
+          dir dist
+          if (-not (Test-Path dist/ets-bot.exe)) {
+            Write-Error "构建失败：dist/ets-bot.exe 不存在"
+            exit 1
+          }
+        shell: pwsh
+
+      - name: 上传构建产物（临时）
         uses: actions/upload-artifact@v4
         with:
           name: ets-bot-exe
           path: dist/ets-bot.exe
+          retention-days: 7
 
-      - name: 创建 Release
+      - name: 创建 / 更新 Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/ets-bot.exe
           generate_release_notes: true
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
