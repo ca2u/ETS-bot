@@ -1,0 +1,13 @@
+{
+  "ets_dir": "C:\\Program Files (x86)\\ETS",
+  "ets_exe": "C:\\Program Files (x86)\\ETS\\ETSShell.exe",
+  "mq_server": "C:\\Program Files (x86)\\ETS\\mq_server\\ets_mq_server.exe",
+  "ffmpeg": "C:\\Program Files (x86)\\ETS\\ffmpeg\\ffmpeg.exe",
+  "cable_instance": "ROOT\\VB-AUDIO_VIRTUAL_CABLE\\0000",
+  "cable_render": "CABLE",
+  "cable_capture": "CABLE Output",
+  "voice": "en-US-AriaNeural",
+  "cdp_port": 10086,
+  "settle": 18,
+  "nav_pause": 2.0
+}

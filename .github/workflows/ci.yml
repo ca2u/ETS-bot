@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    # 强制 Python 使用 UTF-8 输出，避免 Windows runner 的 cp1252 编码报错
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 语法检查
+        run: python -m compileall ets_bot
+
+      - name: 导入检查
+        run: python -c "import ets_bot; print('ets_bot', ets_bot.__version__)"
+
+      - name: CLI 自检
+        run: python -m ets_bot.run --help

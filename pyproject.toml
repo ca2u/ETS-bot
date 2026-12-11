@@ -1,0 +1,33 @@
+﻿# 项目元数据
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ets-bot"
+version = "0.3.4"
+description = "CEF 客户端自动化 + 虚拟声卡音频注入工具（E听说作业参考实现）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ets-bot contributors" }]
+keywords = ["cef", "cdp", "automation", "virtual-audio", "vb-cable", "tts"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+]
+dependencies = [
+    "aiohttp>=3.8",
+    "edge-tts>=6.1",
+    "sounddevice>=0.4",
+]
+
+[project.scripts]
+ets-bot = "ets_bot.run:main"
+
+[tool.setuptools.packages.find]
+include = ["ets_bot*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.js"]
