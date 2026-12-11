@@ -1,7 +1,7 @@
 name: Release
 
 # 打 tag（如 v0.3.4）时自动构建 Windows exe 并上传到 GitHub Release
-# 也可以手动触发：Actions → Release → Run workflow
+# 手动触发（workflow_dispatch）只做【构建验证】，不改动已有 Release
 on:
   push:
     tags:
@@ -34,22 +34,26 @@ jobs:
         run: pyinstaller --noconfirm ets-bot.spec
 
       - name: 检查产物
+        shell: pwsh
         run: |
-          dir dist
           if (-not (Test-Path dist/ets-bot.exe)) {
             Write-Error "构建失败：dist/ets-bot.exe 不存在"
             exit 1
           }
-        shell: pwsh
+          $f = Get-Item dist/ets-bot.exe
+          Write-Host ("产物大小: {0:N2} MB" -f ($f.Length / 1MB))
 
-      - name: 上传构建产物（临时）
+      - name: 上传构建产物（临时，7 天）
         uses: actions/upload-artifact@v4
         with:
           name: ets-bot-exe
           path: dist/ets-bot.exe
           retention-days: 7
 
-      - name: 创建 / 更新 Release
+      # 只有打 tag 时才创建/更新 Release；
+      # 手动触发时跳过，避免给已发布版本加重复附件、覆盖手写正文
+      - name: 创建 / 更新 Release（仅 tag 触发）
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/ets-bot.exe
